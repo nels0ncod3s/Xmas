@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useLocalState } from '../hooks/useLocalState.js'
 
 const KINDS = [
@@ -8,55 +8,113 @@ const KINDS = [
 ]
 const clamp = (n) => Math.min(95, Math.max(5, n))
 
-function Sticker({ k, name, ...rest }) {
+function Sticker({ k, name, style, ...rest }) {
   return (
-    <div className={'stk ' + k.s} style={{ '--c': k.c, ...rest.style }} {...rest}>
-      {k.s === 'badge' ? <><b>HELLO my name is</b><i>{name || 'Friend'}</i></> : k.t}
+    <div className={'stk ' + k.s} style={{ '--c': k.c, ...style }} {...rest}>
+      {k.s === 'badge' ? <><b>HELLO my name is</b><i>{name || 'Your name'}</i></> : k.t}
     </div>
   )
 }
 
 export default function Guestbook() {
-  const [items, setItems] = useLocalState('xmas-stickers', [])
-  const [name, setName] = useLocalState('xmas-name', '')
+  const [items, setItems] = useLocalState('xmas-stickers-2', [])
+  const [ghost, setGhost] = useState(null)
+  const [ask, setAsk] = useState(null) // { id } to edit a badge, or { ki } for a new one
+  const [draft, setDraft] = useState('')
   const board = useRef(null)
   const drag = useRef(null)
 
-  const add = (ki) => setItems((a) => [...a, { id: Date.now() + Math.random(), ki, x: 25 + Math.random() * 50, y: 25 + Math.random() * 50, r: Math.random() * 24 - 12 }])
-  const down = (e, id) => {
+  const rect = () => board.current.getBoundingClientRect()
+  const inside = (x, y) => { const b = rect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom }
+  const pct = (x, y) => { const b = rect(); return [clamp(((x - b.left) / b.width) * 100), clamp(((y - b.top) / b.height) * 100)] }
+  const openAsk = (a, current = '') => { setAsk(a); setDraft(current) }
+
+  // Dragging a new sticker out of the palette
+  const palDown = (e, ki) => {
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = id
-    setItems((a) => [...a.filter((s) => s.id !== id), a.find((s) => s.id === id)]) // bring to front
+    drag.current = { sx: e.clientX, sy: e.clientY, moved: false, ki }
+    setGhost({ ki, x: e.clientX, y: e.clientY })
+  }
+  const palMove = (e) => {
+    const d = drag.current
+    if (!d || d.id) return
+    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6) d.moved = true
+    setGhost({ ki: d.ki, x: e.clientX, y: e.clientY })
+  }
+  const palUp = (e) => {
+    const d = drag.current
+    drag.current = null
+    setGhost(null)
+    if (!d) return
+    const badge = KINDS[d.ki].s === 'badge'
+    if (d.moved && inside(e.clientX, e.clientY)) {
+      const [x, y] = pct(e.clientX, e.clientY)
+      const id = Date.now() + Math.random()
+      setItems((a) => [...a, { id, ki: d.ki, x, y, r: Math.random() * 24 - 12, name: '' }])
+      if (badge) openAsk({ id })
+    } else if (!d.moved && badge) openAsk({ ki: d.ki })
+  }
+
+  // Moving stickers already on the board
+  const down = (e, s) => {
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { id: s.id, sx: e.clientX, sy: e.clientY, moved: false, badge: KINDS[s.ki].s === 'badge', name: s.name }
+    setItems((a) => [...a.filter((o) => o.id !== s.id), s])
   }
   const move = (e) => {
-    if (drag.current == null) return
-    const b = board.current.getBoundingClientRect()
-    const x = clamp(((e.clientX - b.left) / b.width) * 100)
-    const y = clamp(((e.clientY - b.top) / b.height) * 100)
-    setItems((a) => a.map((s) => (s.id === drag.current ? { ...s, x, y } : s)))
+    const d = drag.current
+    if (!d?.id) return
+    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6) d.moved = true
+    if (!d.moved) return
+    const [x, y] = pct(e.clientX, e.clientY)
+    setItems((a) => a.map((o) => (o.id === d.id ? { ...o, x, y } : o)))
+  }
+  const up = (e) => {
+    const d = drag.current
+    drag.current = null
+    if (!d?.id) return
+    if (d.moved && !inside(e.clientX, e.clientY)) setItems((a) => a.filter((o) => o.id !== d.id)) // dragged off = removed
+    else if (!d.moved && d.badge) openAsk({ id: d.id }, d.name)
+  }
+
+  const submit = (e) => {
+    e.preventDefault()
+    const name = draft.trim() || 'Friend'
+    if (ask.id) setItems((a) => a.map((o) => (o.id === ask.id ? { ...o, name } : o)))
+    else setItems((a) => [...a, { id: Date.now(), ki: ask.ki, x: 50, y: 50, r: -4, name }])
+    setAsk(null)
   }
 
   return (
     <section className="sec guest" id="guestbook">
       <h2>Leave your mark</h2>
-      <p className="sub">Tap a sticker to add it. Drag to place it.</p>
-      <input className="nameinput" value={name} maxLength={14} onChange={(e) => setName(e.target.value)} placeholder="Your name (for the badge)" aria-label="Your name" />
+      <p className="sub">Drag a sticker onto the board. Drag it off to remove it. Tap the name badge to write your name.</p>
       <div className="pal">
         {KINDS.map((k, i) => (
-          <button key={i} type="button" className="pal-btn" onClick={() => add(i)} aria-label={'Add sticker ' + (k.t || 'name badge')}>
-            <Sticker k={k} name={name} />
-          </button>
+          <div key={i} className="pal-btn" onPointerDown={(e) => palDown(e, i)} onPointerMove={palMove} onPointerUp={palUp} onPointerCancel={() => { drag.current = null; setGhost(null) }}>
+            <Sticker k={k} />
+          </div>
         ))}
       </div>
       <div className="board" ref={board}>
-        {items.length === 0 && <p className="empty">Your board is empty. Add a sticker.</p>}
+        {items.length === 0 && <p className="empty">Drop stickers here.</p>}
         {items.map((s) => (
-          <Sticker key={s.id} k={KINDS[s.ki]} name={name}
+          <Sticker key={s.id} k={KINDS[s.ki]} name={s.name}
             style={{ left: s.x + '%', top: s.y + '%', '--r': s.r + 'deg' }}
-            onPointerDown={(e) => down(e, s.id)} onPointerMove={move} onPointerUp={() => (drag.current = null)} />
+            onPointerDown={(e) => down(e, s)} onPointerMove={move} onPointerUp={up} />
         ))}
       </div>
       {items.length > 0 && <button type="button" className="link dark" onClick={() => setItems([])}>Clear board</button>}
+      {ghost && <div className="ghost" style={{ left: ghost.x, top: ghost.y }}><Sticker k={KINDS[ghost.ki]} /></div>}
+      {ask && (
+        <div className="modal" role="dialog" aria-modal="true">
+          <form className="ask" onSubmit={submit}>
+            <label htmlFor="nm">What’s your name?</label>
+            <input id="nm" autoFocus value={draft} maxLength={14} onChange={(e) => setDraft(e.target.value)} />
+            <button type="submit" className="btn">Done</button>
+          </form>
+        </div>
+      )}
     </section>
   )
 }

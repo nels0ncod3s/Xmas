@@ -7,7 +7,8 @@ import Mailbox from './sections/Mailbox.jsx'
 import Advent from './sections/Advent.jsx'
 import TearOff from './sections/TearOff.jsx'
 import WishTree from './sections/WishTree.jsx'
-import Gallery from './sections/Gallery.jsx'
+import Santa from './sections/Santa.jsx'
+import Footer from './components/Footer.jsx'
 import Guestbook from './sections/Guestbook.jsx'
 import { useTilt } from './hooks/useTilt.js'
 import { useMusic } from './audio/useMusic.js'
@@ -33,18 +34,15 @@ export default function App() {
   return (
     <>
       <Hero tiltRef={tilt} />
-      <svg className="ridge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 70C300 10 600 110 900 50S1300 40 1440 80V120H0Z" fill="#0a1633" />
-      </svg>
       <main>
         <Mailbox onSend={(w) => setWishes((a) => [...a, w])} />
         <Advent />
         <TearOff tiltRef={tilt} />
         <WishTree wishes={wishes} />
-        <Gallery />
+        <Santa />
         <Guestbook />
       </main>
-      <footer>Merry Christmas. See you next December.</footer>
+      <Footer />
       <Snow tiltRef={tilt} className="snow-global" density={9000} size={0.6} />
       {boarded ? <SoundToggle on={music.on} onToggle={music.toggle} /> : <BoardingPass onBoard={board} />}
     </>

@@ -1,7 +1,8 @@
 :root {
   --night: #0a1633; --snow: #fbf7ee; --red: #c0272d; --maroon: #8a1c2b; --cream: #f8efdc;
-  --display: 'Gloock', Georgia, serif; --sans: 'Figtree', system-ui, sans-serif;
-  --hand: 'Caveat', cursive; --type: 'Courier Prime', monospace;
+  --display: Futura, 'Jost', 'Century Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --hand: "Caveat", cursive;
   font-family: var(--sans); color: var(--snow); background: var(--night); -webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }

@@ -1,17 +1,13 @@
-.hero { height: 300svh; position: relative; }
+.hero { height: 400svh; position: relative; }
 .stage {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 40%, #16336e, #0a1633 70%);
-  --wl: 30px; --wt: 80px; --wb: 80px; --wr: 120px; --e: 0; --p: 0; --tf: 1; --ww0: 320px;
+  --wl: 30px; --wt: 80px; --wb: 80px; --wr: 120px; --e: 0; --p: 0; --c: 0; --tf: 1; --nf: 0; --ww0: 320px;
 }
-.scene {
-  position: absolute; inset: 0;
-  clip-path: inset(var(--wt) var(--wl) var(--wb) var(--wl) round var(--wr));
-}
+.scene { position: absolute; inset: 0; clip-path: inset(var(--wt) var(--wl) var(--wb) var(--wl) round var(--wr)); }
 .sky {
-  position: absolute; inset: -5%;
-  background: linear-gradient(#030818, #0c2a5e 55%, #2a62a8);
-  transform: translateX(calc(var(--tilt, 0) * -20px)) scale(calc(1.05 + var(--e) * 0.12));
+  position: absolute; inset: -5%; background: linear-gradient(#030818, #0c2a5e 55%, #2a62a8);
+  transform: translateX(calc(var(--tilt, 0) * -20px)) scale(calc(1.05 + var(--e) * 0.1 + var(--c) * 0.12));
 }
 .stars {
   position: absolute; inset: 0 0 40% 0;
@@ -21,6 +17,13 @@
     radial-gradient(1px 1px at 28% 42%, #fff, transparent), radial-gradient(1px 1px at 90% 45%, #fff, transparent),
     radial-gradient(1px 1px at 52% 52%, #fff, transparent);
 }
+.sleigh { position: absolute; top: 16%; left: -30%; font-size: 1.5rem; white-space: nowrap; filter: drop-shadow(0 0 8px #ffe9a8); animation: fly 24s linear infinite 2s; }
+.sleigh span { display: inline-block; transform: scaleX(-1); }
+.sleigh::before { content: ''; position: absolute; right: 100%; top: 55%; width: 90px; height: 2px; background: linear-gradient(to left, rgba(255, 233, 168, 0.9), transparent); }
+@keyframes fly { 0% { transform: translate(0, 0); } 50% { transform: translate(90vw, -14px); } 100% { transform: translate(190vw, 6px); } }
+.cloud { position: absolute; left: -40%; width: 70%; height: 13%; border-radius: 50%; background: rgba(190, 215, 255, 0.16); filter: blur(16px); animation: drift 55s linear infinite; }
+.c1 { bottom: 40%; } .c2 { bottom: 28%; animation-duration: 75s; animation-delay: -30s; opacity: 0.7; } .c3 { bottom: 52%; animation-duration: 90s; animation-delay: -60s; opacity: 0.5; }
+@keyframes drift { to { transform: translateX(200%); } }
 .town {
   position: absolute; left: 0; right: 0; bottom: 0; height: 32%; filter: blur(1px);
   background:
@@ -30,35 +33,29 @@
     radial-gradient(circle at 90% 62%, #ffe9a8 0 4px, transparent 9px), radial-gradient(circle at 46% 92%, #ffcf6b 0 6px, transparent 13px);
   animation: twinkle 3s ease-in-out infinite alternate;
 }
+.wing { position: absolute; z-index: 1; left: -6%; bottom: 2%; width: 88%; translate: calc(var(--tilt, 0) * 8px) 0; }
+.wing svg { display: block; width: 100%; }
+.wing i { position: absolute; right: 0; top: 3%; width: 9px; height: 9px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 14px 5px #ff3b3b; animation: blink 1.4s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
 .snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .title {
-  position: absolute; z-index: 2; left: 0; right: 0; top: 50%; translate: 0 -55%;
-  margin: 0; text-align: center; font: 400 calc(var(--ww0) * 0.16) / 0.95 var(--display);
+  position: absolute; z-index: 2; left: 0; right: 0; top: 50%; translate: 0 -55%; scale: calc(1 + var(--c) * 0.35);
+  margin: 0; text-align: center; font: 700 calc(var(--ww0) * 0.15) / 0.98 var(--display); letter-spacing: -0.02em;
   color: #fff; text-shadow: 0 0 18px #7fb2ff, 0 0 50px #3d7bff; opacity: var(--tf);
 }
-.title small { display: block; margin-bottom: 0.5rem; font: 600 1.5rem var(--hand); letter-spacing: 0; text-shadow: none; color: #cfe0ff; }
+.title small { display: block; margin-bottom: 0.6rem; font: 600 1.5rem var(--hand); letter-spacing: 0; text-shadow: none; color: #cfe0ff; }
 .title span { display: block; }
 .bezel {
   position: absolute; inset: var(--wt) var(--wl) var(--wb); border-radius: var(--wr); overflow: hidden; pointer-events: none;
   box-shadow: inset 0 0 30px 6px rgba(120, 180, 255, 0.55), 0 0 0 8px #1a3a8f, 0 0 0 20px #112761,
     0 0 0 22px rgba(150, 190, 255, 0.6), 0 0 60px 26px rgba(70, 130, 255, 0.35);
 }
-.shade {
-  position: absolute; left: 0; right: 0; top: 0; height: 17%; border-radius: 0 0 14px 14px;
-  background: repeating-linear-gradient(#dfe7f5 0 6px, #c4d0e6 6px 8px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4); transform: translateY(calc(var(--e) * -110%));
-}
-.lights {
-  position: absolute; left: 0; right: 0; top: calc(var(--wt) - 46px); height: 70px; pointer-events: none;
-  opacity: calc(1 - var(--e) * 2.2); transform: scale(calc(1 + var(--e) * 1.2));
-}
+.shade { position: absolute; left: 0; right: 0; top: 0; height: 17%; border-radius: 0 0 14px 14px; background: repeating-linear-gradient(#dfe7f5 0 6px, #c4d0e6 6px 8px); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4); transform: translateY(calc(var(--e) * -110%)); }
+.lights { position: absolute; left: 0; right: 0; top: calc(var(--wt) - 46px); height: 70px; pointer-events: none; opacity: calc(1 - var(--e) * 2.2); transform: scale(calc(1 + var(--e) * 1.2)); }
 .lights svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lights path { fill: none; stroke: #05091a; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.bulb {
-  position: absolute; width: 10px; height: 14px; margin: -2px 0 0 -5px; background: var(--c);
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; box-shadow: 0 0 14px 4px var(--c);
-  animation: twinkle 2.4s ease-in-out infinite alternate;
-}
+.bulb { position: absolute; width: 10px; height: 14px; margin: -2px 0 0 -5px; background: var(--c); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; box-shadow: 0 0 14px 4px var(--c); animation: twinkle 2.4s ease-in-out infinite alternate; }
 .hint { position: absolute; left: 0; right: 0; margin: 0; bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; color: #a9bde6; opacity: calc(1 - var(--p) * 8); }
+.nightfade { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: var(--night); opacity: var(--nf); }
 @keyframes twinkle { from { opacity: 0.45; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .bulb, .town { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bulb, .town, .sleigh, .cloud, .wing i { animation: none; } }
