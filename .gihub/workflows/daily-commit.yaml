@@ -1,0 +1,29 @@
+name: Daily Text File Commit
+
+on:
+  schedule:
+    # Runs every day at 09:00 UTC
+    - cron: '0 9 * * *'
+  workflow_dispatch: # Lets you trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  daily-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create daily file and push
+        run: |
+          TODAY=$(date +"%Y-%m-%d")
+          DAY_NAME=$(date +"%A")
+          echo "this is day $DAY_NAME ($TODAY)" > "day-$TODAY.txt"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "day-$TODAY.txt"
+          git commit -m "Add daily file for $TODAY"
+          git push
