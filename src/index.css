@@ -11,3 +11,6 @@ body { margin: 0; }
 button { font: inherit; }
 :focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* The tree cursor everywhere, except where you type */
+*:not(input):not(textarea) { cursor: var(--cursor, auto) !important; }

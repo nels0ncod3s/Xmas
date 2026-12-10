@@ -15,7 +15,6 @@ const GIFTS = [
   ['📖', 'Stay up a little late and read by the lights.'], ['🤲', 'Wrap whatever is left. Breathe.'],
   ['🔔', 'Merry Christmas. Nothing to do today but be there.'],
 ]
-const COLORS = ['#b3202a', '#1f7a4d', '#c98a14', '#2f5fa8', '#8f1d2c']
 const now = new Date()
 const december = now.getMonth() === 11
 const today = december ? now.getDate() : 99
@@ -26,25 +25,30 @@ export default function Advent() {
   const open = (n) => { setSel(n); setSeen((s) => (s.includes(n) ? s : [...s, n])) }
 
   return (
-    <section className="sec advent" id="advent">
+    <section className="sec" id="advent">
       <h2>Twenty-five small things</h2>
-      <p className="sub">{december ? 'One door a day. Today’s is glowing.' : 'It isn’t December yet, so every door is open.'}</p>
-      <div className="doors">
-        {GIFTS.map(([emoji], i) => {
-          const n = i + 1
-          return (
-            <button key={n} type="button" disabled={n > today} aria-label={`Door ${n}${n > today ? ', locked' : ''}`}
-              className={'door' + (seen.includes(n) ? ' flip' : '') + (n === today ? ' today' : '')}
-              style={{ '--c': COLORS[i % 5] }} onClick={() => open(n)}>
-              <span className="back">{emoji}</span>
-              <span className="front">{n}</span>
-            </button>
-          )
-        })}
+      <p className="sub">{december ? 'One door a day. Today’s is open.' : 'It isn’t December yet, so every door is open.'}</p>
+      <div className="cal">
+        <div className="cal-head">December</div>
+        <div className="cal-grid">
+          {GIFTS.map(([emoji], i) => {
+            const n = i + 1
+            const locked = n > today
+            return (
+              <button key={n} type="button" disabled={locked} aria-label={`Door ${n}${locked ? ', locked' : ''}`}
+                className={(n === today ? 'today ' : '') + (seen.includes(n) ? 'seen' : '')} onClick={() => open(n)}>
+                {seen.includes(n) ? emoji : n}
+              </button>
+            )
+          })}
+        </div>
       </div>
-      <p className="gift" key={sel} aria-live="polite">
-        {sel ? <><b>{GIFTS[sel - 1][0]} December {sel}</b>{GIFTS[sel - 1][1]}</> : 'Tap a door.'}
-      </p>
+      {sel && (
+        <p className="gift" key={sel} aria-live="polite">
+          <b>{GIFTS[sel - 1][0]} December {sel}</b>
+          {GIFTS[sel - 1][1]}
+        </p>
+      )}
     </section>
   )
 }
