@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Hero from './components/Hero.jsx'
 import Snow from './components/Snow.jsx'
-import BoardingPass from './components/BoardingPass.jsx'
+import GiftWrap from './components/GiftWrap.jsx'
 import SoundToggle from './components/SoundToggle.jsx'
 import Mailbox from './sections/Mailbox.jsx'
 import Advent from './sections/Advent.jsx'
@@ -19,14 +19,15 @@ export default function App() {
   const { tilt, status, enable } = useTilt()
   const music = useMusic()
   const [boarded, setBoarded] = useState(false)
+  const [revealed, setRevealed] = useState(false)
   const [wishes, setWishes] = useLocalState('xmas-wishes', [])
 
   useEffect(() => {
-    document.body.style.overflow = boarded ? '' : 'hidden'
-  }, [boarded])
+    document.body.style.overflow = revealed ? '' : 'hidden'
+  }, [revealed])
 
   const board = () => {
-    music.start() // first, so it still counts as part of the tap
+    music.start() // the bow tap is the gesture browsers need for sound
     if (status === 'prompt') enable()
     setBoarded(true)
   }
@@ -44,7 +45,8 @@ export default function App() {
       </main>
       <Footer />
       <Snow tiltRef={tilt} className="snow-global" density={9000} size={0.6} />
-      {boarded ? <SoundToggle on={music.on} onToggle={music.toggle} /> : <BoardingPass onBoard={board} />}
+      {boarded && <SoundToggle on={music.on} onToggle={music.toggle} />}
+      {!revealed && <GiftWrap onUntie={board} onRevealed={() => setRevealed(true)} />}
     </>
   )
 }
