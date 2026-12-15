@@ -1,5 +1,26 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+
+const CX = 0.34, CY = 0.44, N = 56 // where the ribbons cross (matches --cx/--cy in the CSS)
+const sm = (x) => x * x * (3 - 2 * x)
+
+// A ribbon drawn as a wavy strip. t (0..1) is how far it has been pulled away:
+// the whole ribbon slides along its length while a wave runs down it, like a snake.
+function ribbonPath(kind, t, W, H) {
+  const L = (kind === 'v' ? H : W) + 160
+  const amp = 30 * sm(Math.min(1, t * 3))
+  let d = ''
+  for (let i = 0; i <= N; i++) {
+    const m = -80 + (L * i) / N
+    const pos = m - t * L * 1.05
+    const wave = amp * Math.sin(m * 0.014 - t * 14)
+    const [x, y] = kind === 'v' ? [W * CX + wave, pos] : [pos, H * CY + wave]
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)
+  }
+  return d
+}
+// Layered strokes give the satin look: dark edge, red body, bright centre, thin highlight.
+const LAYERS = [['#7d0a11', 1, 1], ['#c8202b', 0.78, 1], ['#ff5d58', 0.42, 0.9], ['#ffc0bb', 0.12, 0.55]]
 
 // One side of the bow. The right side is the same art, mirrored.
 const Tail = () => (
@@ -23,6 +44,23 @@ export default function GiftRibbon({ onUntie, onCleared }) {
   const ctx = useRef(null)
   const idle = useRef(null)
   const busy = useRef(false)
+  const prog = useRef({ v: 0, h: 0 }) // how far each ribbon has been pulled away
+  const [dim, setDim] = useState({ w: 0, h: 0 })
+  const rw = Math.min(76, Math.max(34, Math.min(dim.w, dim.h) * 0.085))
+
+  const draw = () => {
+    if (!dim.w || !root.current) return
+    for (const k of ['v', 'h']) {
+      const d = ribbonPath(k, prog.current[k], dim.w, dim.h)
+      root.current.querySelectorAll('.rb-' + k).forEach((el) => el.setAttribute('d', d))
+    }
+  }
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setDim({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(root.current)
+    return () => ro.disconnect()
+  }, [])
+  useEffect(draw) // repaint after any size change
 
   // Idle cue: the bow breathes, with a small sparkle catching the light now and then.
   useEffect(() => {
@@ -47,33 +85,40 @@ export default function GiftRibbon({ onUntie, onCleared }) {
     idle.current?.kill()
     ctx.current.add(() => {
       gsap.set('.glint', { scale: 0 })
-      const tl = gsap.timeline({ onComplete: onCleared })
-      tl.to('.bow-art', { scale: 0.95, y: 3, duration: 0.14, ease: 'power2.out' }) // little squash before the pull
-        // 1. pull the tails: the loops tighten and the knot twists
+      gsap.timeline({ onComplete: onCleared })
+        // 1. a little tug on the bow
+        .to('.bow-art', { scale: 1.06, y: -5, duration: 0.16, ease: 'power2.out' })
+        .to('.bow-art', { keyframes: { rotation: [-3, 3, -2, 1, 0] }, duration: 0.3, ease: 'sine.inOut' })
+        // 2. the tails are pulled: they whip out, the loops sag, the knot works loose
         .addLabel('pull')
-        .to('.tailL', { x: -34, y: 10, rotation: -26, scaleY: 1.22, svgOrigin: '146 130', duration: 0.5, ease: 'power3.out' }, 'pull')
-        .to('.tailR', { x: 34, y: 10, rotation: 26, scaleY: 1.22, svgOrigin: '154 130', duration: 0.5, ease: 'power3.out' }, 'pull')
-        .to('.loopL', { rotation: -12, scaleX: 0.8, svgOrigin: '146 120', duration: 0.5, ease: 'power2.out' }, 'pull')
-        .to('.loopR', { rotation: 12, scaleX: 0.8, svgOrigin: '154 120', duration: 0.5, ease: 'power2.out' }, 'pull')
-        .to('.knot', { rotation: 18, scaleX: 0.82, scaleY: 0.92, svgOrigin: '150 125', duration: 0.5, ease: 'power2.out' }, 'pull')
-        // 2. the knot slips: loops snap shut, tails slide out
-        .addLabel('slip')
-        .to(['.loopL', '.loopR'], { scaleX: 0.06, scaleY: 0.06, opacity: 0, duration: 0.35, ease: 'power3.in' }, 'slip')
-        .to('.knot', { rotation: 200, scaleX: 0, scaleY: 0, opacity: 0, duration: 0.4, ease: 'back.in(2)' }, 'slip+=0.05')
-        .to('.tailL', { x: -90, y: 200, rotation: -70, opacity: 0, duration: 0.55, ease: 'power2.in' }, 'slip')
-        .to('.tailR', { x: 90, y: 200, rotation: 70, opacity: 0, duration: 0.55, ease: 'power2.in' }, 'slip')
-        .fromTo('.bit', { x: 0, y: 0, scale: 0.2, opacity: 1 }, { x: (i) => Math.cos(i * 0.628) * 80, y: (i) => Math.sin(i * 0.628) * 80, scale: 1, opacity: 0, duration: 0.7, ease: 'power2.out' }, 'slip+=0.15')
-        // 3. a tug, then the ribbons are yanked clean away
-        .addLabel('yank', 'slip+=0.4')
-        .to('.rv', { keyframes: [{ yPercent: 5, duration: 0.2, ease: 'power2.out' }, { yPercent: -110, skewX: -4, duration: 0.7, ease: 'power4.in' }] }, 'yank')
-        .to('.rh', { keyframes: [{ xPercent: 4, duration: 0.2, ease: 'power2.out' }, { xPercent: -110, skewY: 2, duration: 0.7, ease: 'power4.in' }] }, 'yank+=0.12')
+        .to('.tailL', { x: -26, y: 8, rotation: -34, scaleY: 1.18, svgOrigin: '146 130', duration: 0.55, ease: 'elastic.out(1,0.55)' }, 'pull')
+        .to('.tailR', { x: 26, y: 8, rotation: 34, scaleY: 1.18, svgOrigin: '154 130', duration: 0.55, ease: 'elastic.out(1,0.55)' }, 'pull')
+        .to('.loopL', { rotation: -24, scaleX: 0.85, scaleY: 0.92, svgOrigin: '146 120', duration: 0.45, ease: 'power2.out' }, 'pull')
+        .to('.loopR', { rotation: 24, scaleX: 0.85, scaleY: 0.92, svgOrigin: '154 120', duration: 0.45, ease: 'power2.out' }, 'pull')
+        .to('.knot', { scale: 1.12, rotation: -10, svgOrigin: '150 125', duration: 0.3, ease: 'power2.out' }, 'pull')
+        // 3. it lets go: every piece tumbles away under gravity
+        .addLabel('free', 'pull+=0.5')
+        .to('.loopL', { x: -60, y: 300, rotation: -85, opacity: 0, duration: 0.85, ease: 'power2.in' }, 'free')
+        .to('.loopR', { x: 60, y: 300, rotation: 85, opacity: 0, duration: 0.85, ease: 'power2.in' }, 'free+=0.04')
+        .to('.tailL', { x: -110, y: 340, rotation: -100, opacity: 0, duration: 0.85, ease: 'power2.in' }, 'free+=0.02')
+        .to('.tailR', { x: 110, y: 340, rotation: 100, opacity: 0, duration: 0.85, ease: 'power2.in' }, 'free+=0.06')
+        .to('.knot', { y: 280, rotation: 150, scale: 0.55, opacity: 0, duration: 0.7, ease: 'power2.in' }, 'free+=0.05')
+        .fromTo('.bit', { x: 0, y: 0, scale: 0.2, opacity: 1 }, { x: (i) => Math.cos(i * 0.628) * 80, y: (i) => Math.sin(i * 0.628) * 80, scale: 1, opacity: 0, duration: 0.7, ease: 'power2.out' }, 'free')
+        // 4. the ribbons are pulled free, snaking away across the paper
+        .to(prog.current, { v: 1, duration: 1.05, ease: 'power3.in', onUpdate: draw }, 'free+=0.15')
+        .to(prog.current, { h: 1, duration: 1.05, ease: 'power3.in', onUpdate: draw }, 'free+=0.3')
     })
   }
 
   return (
     <div className="ribbons" ref={root}>
-      <div className="rv" />
-      <div className="rh" />
+      <svg className="ribbon-svg" aria-hidden="true">
+        {['v', 'h'].map((k) => (
+          <g key={k} fill="none" strokeLinejoin="round">
+            {LAYERS.map(([c, f, o], i) => <path key={i} className={'rb-' + k} stroke={c} strokeWidth={rw * f} opacity={o} />)}
+          </g>
+        ))}
+      </svg>
       <button type="button" className="bow" onClick={untie} aria-label="Untie the bow">
         <svg className="bow-art" viewBox="0 0 300 240" aria-hidden="true">
           <defs>

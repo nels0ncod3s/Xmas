@@ -90,31 +90,43 @@ textarea, .ask input { width: 100%; padding: 12px 14px; font: 1.1rem var(--sans)
 @keyframes flipin { from { transform: perspective(800px) rotateY(-100deg) scale(0.4); opacity: 0; } }
 
 /* Dear Santa: envelope opens on scroll */
-.santa { height: 320svh; position: relative; background:
+.santa { height: 360svh; position: relative; background:
   repeating-linear-gradient(90deg, rgba(0, 40, 20, 0.55) 0 18px, transparent 18px 60px), repeating-linear-gradient(0deg, rgba(0, 40, 20, 0.55) 0 18px, transparent 18px 60px),
   repeating-linear-gradient(90deg, rgba(255, 215, 90, 0.6) 0 2px, transparent 2px 60px), repeating-linear-gradient(0deg, rgba(255, 215, 90, 0.6) 0 2px, transparent 2px 60px), #b3141d; }
-.sstage { position: sticky; top: 0; height: 100svh; overflow: hidden; --f: 0; --l: 0; --r: 0; --w: min(86vw, 400px); }
-.env { position: absolute; left: 50%; top: 58%; width: var(--w); height: calc(var(--w) * 0.68); margin-left: calc(var(--w) / -2); perspective: 1200px; translate: 0 calc(var(--l) * 14%); }
-.eback { position: absolute; inset: 0; background: #e2d7bb; border-radius: 6px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5); }
+.sstage { position: sticky; top: 0; height: 100svh; overflow: hidden; --s: 0; --f: 0; --l: 0; --z: 0; --r: 0; --w: min(88vw, 420px); }
+.sstage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 65% at 50% 52%, transparent 30%, rgba(35, 0, 4, 0.6)); }
+.env { position: absolute; left: 50%; top: 56%; width: var(--w); height: calc(var(--w) * 0.68); margin-left: calc(var(--w) / -2); perspective: 1400px; translate: 0 calc(var(--z) * 7%); }
+.eshadow { position: absolute; inset: 4% -2% -6%; background: rgba(20, 0, 0, 0.55); filter: blur(22px); border-radius: 8px; }
+.eback { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(#d6c9a6, #e6dbbc); box-shadow: inset 0 10px 18px rgba(80, 55, 20, 0.25); }
 .lwrap { position: absolute; inset: 0; z-index: 1; clip-path: inset(-400% -10% 0 -10%); }
-.letter { position: absolute; left: 6%; top: 8%; width: 88%; height: calc(var(--w) * 0.9); padding: 8% 7%; text-align: center; color: var(--red); background: #f5f2ec; transform: translateY(calc(var(--l) * -100%)); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
-.letter h2 { margin: 6% 0 4%; font: 700 clamp(2rem, 9vw, 2.8rem) / 1 var(--display); letter-spacing: -0.04em; }
-.letter p { margin: 0 auto; max-width: 28ch; font: 400 0.95rem / 1.5 'Courier Prime', monospace; }
-.letter .sign { margin-top: 10%; font: 600 1.8rem var(--hand); }
-.stamp { position: absolute; top: 5%; right: 5%; width: 3.6em; aspect-ratio: 1; display: grid; place-items: center; font: 700 0.45rem / 1.2 var(--sans); font-style: normal; border: 2px solid var(--red); border-radius: 50%; rotate: 12deg; opacity: 0.8; }
-.efront { position: absolute; inset: 0; z-index: 2; background: linear-gradient(#efe6d1, #e4d8bb); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.letter {
+  position: absolute; left: 6%; top: 8%; width: 88%; height: calc(var(--w) * 0.9); padding: 6% 7%; text-align: center; color: var(--red); background: #f7f4ee;
+  transform-origin: 50% 100%; transform: translateY(calc(var(--l) * -62%)) rotate(calc(sin(var(--l) * 6.2832) * 1.6deg)) scale(calc(1 + var(--z) * 0.07));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.letter h2 { margin: 5% 0 3%; font: 700 clamp(1.9rem, 8.5vw, 2.6rem) / 1 var(--display); letter-spacing: -0.04em; }
+.letter p { margin: 0 auto; max-width: 28ch; font: 400 0.9rem / 1.5 'Courier Prime', monospace; }
+.letter .sign { margin-top: 5%; font: 600 1.7rem var(--hand); }
+.stamp { position: absolute; top: 5%; right: 5%; width: 3.4em; aspect-ratio: 1; display: grid; place-items: center; font: 700 0.45rem / 1.2 var(--sans); font-style: normal; border: 2px solid var(--red); border-radius: 50%; rotate: 12deg; opacity: 0.8; }
+.efront { position: absolute; inset: 0; z-index: 2; background: linear-gradient(#f0e7d0, #e2d6b6); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); border-radius: 6px; }
 .efront svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .efront path { fill: none; stroke: rgba(120, 90, 50, 0.3); stroke-width: 0.6; }
 .flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3; transform-style: preserve-3d; transform-origin: top; transform: rotateX(calc(var(--f) * 180deg)); }
 .open .flap { z-index: 0; }
-.fa, .fb { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); backface-visibility: hidden; }
-.fa { background: linear-gradient(#f1e8d3, #dfd2b3); }
-.fb { background: #b3262f; transform: rotateX(180deg); }
-.pola { position: absolute; z-index: 4; width: min(31vw, 150px); margin: 0; padding: 6px 6px 4px; color: #333; background: #fafafa; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); opacity: var(--r); transform: translate(calc(var(--tilt, 0) * var(--d) * 14px), calc((1 - var(--r)) * 40px)) rotate(var(--rot)); }
+.fa, .fb { position: absolute; inset: 0; backface-visibility: hidden; }
+.fa { clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(#f3ead4, #e0d3b2); }
+.fb { clip-path: polygon(0 100%, 100% 100%, 50% 0); transform: rotateX(180deg); background: repeating-linear-gradient(135deg, #a3212d 0 7px, #8a1822 7px 14px); }
+.seal { position: absolute; left: 50%; top: 100%; width: 15%; aspect-ratio: 1; translate: -50% -62%; transform: translateZ(2px); backface-visibility: hidden; }
+.sl, .sr { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e8505a, #b3121c 55%, #6e0912); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.12); }
+.sl { clip-path: polygon(0 0, 52% 0, 46% 30%, 54% 60%, 48% 100%, 0 100%); transform: translateX(calc(var(--s) * -14px)) rotate(calc(var(--s) * -16deg)); }
+.sr { clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 54% 60%, 46% 30%); transform: translateX(calc(var(--s) * 14px)) rotate(calc(var(--s) * 16deg)); }
+.pola { position: absolute; z-index: 4; width: min(30vw, 150px); margin: 0; padding: 6px 6px 4px; color: #333; background: #fafafa; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  --o: clamp(0, calc((var(--r) * 1.7 - var(--i) * 0.25) * 2.5), 1); opacity: var(--o);
+  transform: translate(calc(var(--tilt, 0) * var(--d) * 14px), calc((1 - var(--o)) * 60px)) rotate(calc(var(--rot) + (1 - var(--o)) * 14deg)) scale(calc(0.8 + var(--o) * 0.2)); }
 .photo { position: relative; aspect-ratio: 1; display: grid; place-items: center; font-size: 2.4rem; overflow: hidden; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pola figcaption { padding: 4px 0 0; font: 600 1.15rem var(--hand); }
-.shint { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); margin: 0; text-align: center; color: #ffe2e2; opacity: calc(1 - var(--f) * 5); }
+.shint { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); margin: 0; text-align: center; color: #ffe2e2; opacity: calc(1 - var(--s) * 4); }
 
 /* Guestbook */
 .guest { color: #1b1b1b; background: #efe8da; }
