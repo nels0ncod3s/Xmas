@@ -1,4 +1,4 @@
-.gift { position: fixed; inset: 0; z-index: 100; }
+.giftwrap { position: fixed; inset: 0; z-index: 100; }
 .scratch { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 
 .ribbons { --rw: clamp(34px, 8.5vmin, 76px); position: absolute; inset: 0; pointer-events: none; }
@@ -9,8 +9,8 @@
 .bow-art { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(80, 0, 0, 0.35)); }
 .bow-art * { transform-box: fill-box; }
 
-.hint { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; opacity: 0; pointer-events: none; color: #b3202a; }
-.hint p { margin: 6px 0 0; font: 700 clamp(1.3rem, 5vw, 1.9rem) var(--display); letter-spacing: -0.02em; }
+.scratch-hint { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; opacity: 0; pointer-events: none; color: #b3202a; }
+.scratch-hint p { margin: 6px 0 0; font: 700 clamp(1.3rem, 5vw, 1.9rem) var(--display); letter-spacing: -0.02em; }
 .trail { fill: none; stroke: #b3202a; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 160; opacity: 0.25; }
 .finger { fill: rgba(179, 32, 42, 0.16); stroke: #b3202a; stroke-width: 2; }
 .skip { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; padding: 8px 14px; background: none; border: 0; color: #8a8a8a; text-decoration: underline; }

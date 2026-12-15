@@ -22,7 +22,7 @@ function Hint({ show }) {
   useEffect(() => { if (!show) gsap.to(root.current, { opacity: 0, duration: 0.35, overwrite: true }) }, [show])
 
   return (
-    <div className="hint" ref={root} aria-hidden="true">
+    <div className="scratch-hint" ref={root} aria-hidden="true">
       <svg viewBox="0 0 140 80" width="140" height="80">
         <path className="trail" d="M12 60 Q40 6 68 44 T124 26" />
         <circle className="finger" r="14" cx="0" cy="0" />
@@ -39,7 +39,7 @@ export default function GiftWrap({ onUntie, onRevealed }) {
   const start = useCallback(() => setPhase('scratching'), [])
 
   return (
-    <div className="gift" role="dialog" aria-label="Gift wrapping. Untie the bow, then scratch to unwrap.">
+    <div className="giftwrap" role="dialog" aria-label="Gift wrapping. Untie the bow, then scratch to unwrap.">
       <ScratchRevealCanvas active={phase !== 'tied'} skip={skip} onStart={start} onRevealed={onRevealed} />
       {phase === 'tied' && <GiftRibbon onUntie={onUntie} onCleared={() => setPhase('hint')} />}
       {phase !== 'tied' && <Hint show={phase === 'hint'} />}

@@ -110,7 +110,7 @@ export default function ScratchRevealCanvas({ active, skip, onStart, onRevealed 
 
     const down = (e) => {
       if (!live.current.active || done) return
-      canvas.setPointerCapture(e.pointerId)
+      try { canvas.setPointerCapture(e.pointerId) } catch { /* not supported */ }
       drawing = true
       last = pt(e)
       stamp(...last)

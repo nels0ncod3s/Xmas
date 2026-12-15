@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Hero from './components/Hero.jsx'
 import Snow from './components/Snow.jsx'
 import GiftWrap from './components/GiftWrap.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import SoundToggle from './components/SoundToggle.jsx'
 import Mailbox from './sections/Mailbox.jsx'
 import Advent from './sections/Advent.jsx'
@@ -27,7 +28,7 @@ export default function App() {
   }, [revealed])
 
   const board = () => {
-    music.start() // the bow tap is the gesture browsers need for sound
+    try { music.start() } catch (e) { console.warn('Audio unavailable', e) } // the bow tap is the gesture browsers need for sound
     if (status === 'prompt') enable()
     setBoarded(true)
   }
@@ -46,7 +47,11 @@ export default function App() {
       <Footer />
       <Snow tiltRef={tilt} className="snow-global" density={9000} size={0.6} />
       {boarded && <SoundToggle on={music.on} onToggle={music.toggle} />}
-      {!revealed && <GiftWrap onUntie={board} onRevealed={() => setRevealed(true)} />}
+      {!revealed && (
+        <ErrorBoundary onError={() => setRevealed(true)}>
+          <GiftWrap onUntie={board} onRevealed={() => setRevealed(true)} />
+        </ErrorBoundary>
+      )}
     </>
   )
 }

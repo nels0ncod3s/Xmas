@@ -33,7 +33,7 @@ export default function GiftRibbon({ onUntie, onCleared }) {
   const untie = () => {
     if (busy.current) return
     busy.current = true
-    onUntie?.() // first, so sound and tilt still count as part of the tap
+    try { onUntie?.() } catch (e) { console.warn(e) } // first, so sound and tilt still count as part of the tap
     idle.current?.kill()
     ctx.current.add(() => {
       gsap.set('.shine-g', { opacity: 0 })
