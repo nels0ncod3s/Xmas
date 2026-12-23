@@ -1,4 +1,6 @@
 this is day Saturday (2026-12-12)
+
+newday
 nu sha
 new
 new day 
